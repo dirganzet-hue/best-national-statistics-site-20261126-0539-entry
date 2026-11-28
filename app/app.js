@@ -1,7 +1,7 @@
 // app.js — router hash dan semua halaman Statistik Indonesia.
 // Halaman: Ringkasan, Demografi, Ekonomi, Provinsi (+ detail), Bandingkan,
 // Metodologi & Sumber. Semua angka berasal dari data.js (riset BPS/BI/Kemendagri).
-import { NATIONAL, YEARLY, HEADLINE_2025, GENERATIONS, PROVINCES, SOURCES, provinceBySlug, islandTotals, formatId, formatJuta, pct, sourceById } from "./data.js";
+import { NATIONAL, YEARLY, HEADLINE_2025, GENERATIONS, PROVINCES, SOURCES, COUNTRIES, provinceBySlug, islandTotals, formatId, formatJuta, pct, sourceById } from "./data.js";
 import { drawLineChart, drawBarChart, drawGenBars, drawCompareBars } from "./charts.js";
 
 const view = document.getElementById("view");
@@ -34,6 +34,7 @@ function renderFooter() {
       <li>BPS — SUPAS 2025, Statistik Indonesia 2026, rilis PDB, IPM, kemiskinan, ketenagakerjaan, dan perdagangan 2025–2026.</li>
       <li>Bank Indonesia — tabel target inflasi (IHK Desember-ke-Desember).</li>
       <li>Kemendagri Ditjen Dukcapil — Data Kependudukan Bersih Semester II 2025.</li>
+      <li>Bank Dunia — World Development Indicators 2024 (bagian penutup "Indonesia vs Dunia": penduduk, PDB, PDB per kapita, inflasi, pengangguran ILO, umur harapan hidup 2023); UNDP — Human Development Report 2025 (IPM 2023).</li>
     </ul>
     <a href="#/metodologi">Lihat Metodologi &amp; Sumber selengkapnya →</a>`;
 }
@@ -72,13 +73,86 @@ function renderOverview() {
     <div class="callout teal"><strong>Baca dulu:</strong> angka di situs ini memakai dua basis sensus yang
     berbeda — SUPAS 2025 BPS (284,67 juta jiwa) untuk tabel provinsi, dan Data Kependudukan Bersih
     Kemendagri (288,3 juta jiwa) yang berbasis administrasi. Keduanya dicantumkan sumbernya agar
-    tidak tercampur. <a href="#/metodologi">Penjelasan lengkap →</a></div>`;
+    tidak tercampur. <a href="#/metodologi">Penjelasan lengkap →</a></div>
+    ${renderWorldSection()}`;
   drawLineChart(document.getElementById("ch-growth"),
     YEARLY.map((y) => ({ label: y.year, value: y.gdpGrowth })),
     { height: 240, format: (v) => fmt2(v) + "%", color: "#0e7a6d" });
   drawBarChart(document.getElementById("ch-island"),
     islands.map((i) => ({ label: i.island, value: Math.round(i.share * 10) / 10 })),
     { height: 260, labelWidth: 140, format: (v) => fmt2(v) + "%" });
+  drawBarChart(document.getElementById("ch-gdpcap"),
+    [...COUNTRIES].sort((a, b) => b.gdpCap - a.gdpCap).map((c) => ({
+      label: c.name, value: c.gdpCap,
+      color: c.code === "ID" ? "#b3261e" : c.code === "CH" ? "#d9a441" : c.code === "US" ? "#1f5fa8" : c.code === "NL" ? "#0e7a6d" : c.code === "FR" ? "#7a5fb0" : "#c06a3a",
+    })),
+    { height: 220, labelWidth: 120, format: (v) => "US$" + v.toLocaleString("id-ID") });
+}
+
+// ---------- Penutup: Indonesia vs Dunia ----------
+function renderWorldSection() {
+  const num1 = (v) => v.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const cards = COUNTRIES.map((c) => `
+      <div class="card country${c.code === "ID" ? " host" : ""}">
+        <div class="country-flag">${c.flag}</div>
+        <div class="cap" style="font-size:17px">${esc(c.name)}</div>
+        ${c.code === "ID" ? `<span class="badge red">Tuan rumah</span>` : `<span class="badge">Peringkat IPM dunia #${c.hdiRank}</span>`}
+        <div class="big" style="margin-top:8px">US$${c.gdpCap.toLocaleString("id-ID")}</div>
+        <div class="cap">PDB per kapita 2024</div>
+        <div class="sub">${esc(c.tagline)}</div>
+        <div class="src">Ibu kota: ${esc(c.capital)} · Penduduk ${c.popLabel} · IPM ${c.hdi.toFixed(3).replace(".", ",")}</div>
+      </div>`).join("");
+  const rows = [
+    { label: "Penduduk 2024", val: (c) => c.popLabel },
+    { label: "PDB 2024", val: (c) => c.gdp },
+    { label: "PDB per kapita 2024", val: (c) => "US$" + c.gdpCap.toLocaleString("id-ID") },
+    { label: "Inflasi 2024", val: (c) => num1(c.inflation) + "%" },
+    { label: "Pengangguran 2024 (ILO)", val: (c) => num1(c.unemployment) + "%" },
+    { label: "IPM 2023", val: (c) => c.hdi.toFixed(3).replace(".", ",") + " (#" + c.hdiRank + ")" },
+    { label: "Umur harapan hidup 2023", val: (c) => num1(c.lifeExp) + " th" },
+  ];
+  const thead = `<tr><th>Indikator</th>${COUNTRIES.map((c) => `<th class="${c.code === "ID" ? "hl" : ""}">${c.flag} ${esc(c.name)}</th>`).join("")}</tr>`;
+  const tbody = rows.map((r) => `<tr><td><strong>${esc(r.label)}</strong></td>${COUNTRIES.map((c) => `<td class="${c.code === "ID" ? "hl" : ""}">${r.val(c)}</td>`).join("")}</tr>`).join("");
+  return `
+    <section class="world" id="dunia">
+      <p class="kicker">Penutup · Indonesia vs Dunia</p>
+      <h2>Indonesia di antara enam negara</h2>
+      <p class="lede">Situs ini bercerita tentang Indonesia — tapi seberapa besar sebenarnya Indonesia kalau
+      dibandingkan dengan Swiss, Amerika Serikat, Belanda, Prancis, dan Inggris? Enam negara ini
+      memakai indikator yang sama, tahun yang sama, dan sumber yang sama, jadi perbandingannya seimbang.</p>
+      <div class="grid cards three">${cards}</div>
+      <h2>PDB per kapita 2024</h2>
+      <div class="card"><canvas class="chart" id="ch-gdpcap" aria-label="Grafik batang PDB per kapita 2024 enam negara"></canvas>
+        <p class="chart-note">PDB per kapita Swiss (US$107.702) hampir 22 kali Indonesia (US$4.925) —
+        jarak terbesar di antara enam negara ini.</p>${srcNote("wb-wdi2024")}</div>
+      <h2>Perbandingan lengkap</h2>
+      <div class="table-wrap"><table class="data world-table">
+        <thead>${thead}</thead>
+        <tbody>${tbody}</tbody>
+      </table></div>
+      <p class="chart-note">Kolom Indonesia diberi warna agar mudah ditemukan. Semua angka memakai basis yang
+      sama (Bank Dunia 2024 / UNDP 2023) — bukan angka utama situs yang memakai BPS 2025.</p>
+      <div class="callout"><strong>Yang terlihat:</strong>
+        <ul>
+          <li><strong>Indonesia penduduknya besar, ekonominya per orang masih kecil.</strong> Dengan 283,49 juta
+          penduduk (terbanyak ke-4 di dunia), PDB per kapita Indonesia US$4.925 — terendah di antara enam
+          negara, 22 kali di bawah Swiss.</li>
+          <li><strong>Swiss memimpin kualitas hidup.</strong> IPM 0,970 (peringkat 2 dunia) dan umur harapan
+          hidup 84,1 tahun — tertinggi di antara enam negara.</li>
+          <li><strong>Indonesia paling rendah penganggurannya, tapi IPM-nya paling rendah.</strong> Pengangguran
+          (estimasi ILO) Indonesia 3,3% — terendah di antara enam negara — tapi IPM 0,728 (peringkat 113)
+          dan umur harapan hidup 71,2 tahun juga terendah.</li>
+          <li><strong>Prancis penganggurannya tertinggi</strong> (7,4%), dan Amerika Serikat tetap ekonomi
+          terbesar (PDB US$29,3 triliun, 21 kali Indonesia).</li>
+        </ul>
+      </div>
+      ${srcNote("undp-hdr2025")}
+      ${srcNote("wb-le2023")}
+      <p class="chart-note"><strong>Catatan angka Indonesia:</strong> angka utama situs ini memakai BPS 2025
+      (penduduk SUPAS 284,67 juta; inflasi 2,92%; TPT 4,74%), sedangkan tabel di atas memakai Bank Dunia 2024
+      (penduduk 283,49 juta; inflasi 2,2%; pengangguran ILO 3,3%) agar sebanding dengan lima negara lain.
+      Perbedaan ini wajar — tahun dan metodenya berbeda.</p>
+    </section>`;
 }
 
 // ---------- Demografi ----------

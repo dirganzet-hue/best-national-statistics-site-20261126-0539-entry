@@ -13,6 +13,24 @@ export const SOURCES = [
   { id: "bi-inflasi", label: "Bank Indonesia — Tabel Target Inflasi (diakses 28 Nov 2026)", note: "Inflasi IHK Desember-ke-Desember: 2020 1,68%; 2021 1,87%; 2022 5,51%; 2023 2,61%; 2024 1,57%; 2025 2,92%." },
   { id: "bps-gini2025", label: "BPS — Ketimpangan September 2025 (rilis Februari 2026)", note: "Gini ratio nasional 0,363, turun dari 0,375 pada Maret 2025." },
   { id: "kemendagri-dkb", label: "Kemendagri Ditjen Dukcapil — Data Kependudukan Bersih Semester II 2025", note: "Tiga provinsi terbesar: Jawa Barat 52,2 juta; Jawa Timur 42,2 juta; Jawa Tengah 38,6 juta (basis administrasi Dukcapil, berbeda basis dengan SUPAS BPS)." },
+  { id: "wb-wdi2024", label: "Bank Dunia — World Development Indicators 2024 (diakses 28 Nov 2026)", note: "Penduduk, PDB, PDB per kapita, inflasi IHK tahunan, dan pengangguran (estimasi ILO) 2024 untuk enam negara pembanding." },
+  { id: "wb-le2023", label: "Bank Dunia — Umur harapan hidup saat lahir 2023 (WDI, diakses 28 Nov 2026)", note: "Umur harapan hidup 2023: Swiss 84,1; Prancis 82,9; Belanda 81,9; Inggris 81,2; Amerika Serikat 78,4; Indonesia 71,2 tahun." },
+  { id: "undp-hdr2025", label: "UNDP — Human Development Report 2025, Tabel 1 (IPM 2023)", note: "IPM 2023: Swiss 0,970 (peringkat 2 dunia); Belanda 0,955 (8); Inggris 0,946 (13); Amerika Serikat 0,938 (17); Prancis 0,920 (26); Indonesia 0,728 (113)." },
+];
+
+// Enam negara pembanding — bagian penutup "Indonesia vs Dunia".
+// Semua angka dari Bank Dunia (WDI 2024) dan UNDP (IPM 2023), kecuali
+// catatan kaki yang menyebut BPS. Angka Indonesia di sini memakai basis
+// Bank Dunia 2024 agar sebanding antarnegara; angka utama situs (SUPAS
+// 2025, inflasi 2,92%, TPT 4,74%) memakai BPS 2025 dan sedikit berbeda
+// karena tahun dan metode yang berbeda — lihat catatan di halaman.
+export const COUNTRIES = [
+  { code: "CH", name: "Swiss", flag: "🇨🇭", capital: "Bern", pop: 9.01, popLabel: "9,01 jt", gdp: "US$970 miliar", gdpCap: 107702, inflation: 1.1, unemployment: 4.3, hdi: 0.970, hdiRank: 2, lifeExp: 84.1, tagline: "PDB per kapita tertinggi di antara enam negara — 22 kali Indonesia." },
+  { code: "ID", name: "Indonesia", flag: "🇮🇩", capital: "Jakarta", pop: 283.49, popLabel: "283,49 jt", gdp: "US$1,40 triliun", gdpCap: 4925, inflation: 2.2, unemployment: 3.3, hdi: 0.728, hdiRank: 113, lifeExp: 71.2, tagline: "Penduduk terbanyak ke-4 di dunia, tapi PDB per kapita terendah di antara enam negara." },
+  { code: "US", name: "Amerika Serikat", flag: "🇺🇸", capital: "Washington, D.C.", pop: 340.11, popLabel: "340,11 jt", gdp: "US$29,3 triliun", gdpCap: 86170, inflation: 3.0, unemployment: 4.0, hdi: 0.938, hdiRank: 17, lifeExp: 78.4, tagline: "Ekonomi terbesar di dunia — PDB-nya 21 kali Indonesia." },
+  { code: "NL", name: "Belanda", flag: "🇳🇱", capital: "Amsterdam", pop: 17.99, popLabel: "17,99 jt", gdp: "US$1,21 triliun", gdpCap: 67465, inflation: 3.4, unemployment: 3.7, hdi: 0.955, hdiRank: 8, lifeExp: 81.9, tagline: "Negara kecil yang ekonominya hampir sebesar Indonesia." },
+  { code: "FR", name: "Prancis", flag: "🇫🇷", capital: "Paris", pop: 68.55, popLabel: "68,55 jt", gdp: "US$3,16 triliun", gdpCap: 46103, inflation: 2.0, unemployment: 7.4, hdi: 0.920, hdiRank: 26, lifeExp: 82.9, tagline: "Pengangguran tertinggi di antara enam negara (7,4%)." },
+  { code: "GB", name: "Inggris", flag: "🇬🇧", capital: "London", pop: 69.23, popLabel: "69,23 jt", gdp: "US$3,67 triliun", gdpCap: 53341, inflation: 3.3, unemployment: 4.4, hdi: 0.946, hdiRank: 13, lifeExp: 81.2, tagline: "IPM tertinggi ketiga di antara enam negara (0,946)." },
 ];
 
 export const NATIONAL = {

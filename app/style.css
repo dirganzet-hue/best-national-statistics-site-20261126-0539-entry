@@ -52,7 +52,15 @@ h3 { font-size: 17px; margin: 18px 0 8px; }
 .kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin: 0; }
 .grid { display: grid; gap: 14px; }
 .cards { grid-template-columns: repeat(4, 1fr); }
+.cards.three { grid-template-columns: repeat(3, 1fr); }
 .cards.two { grid-template-columns: repeat(2, 1fr); }
+/* Bagian penutup "Indonesia vs Dunia" */
+.world { margin-top: 10px; }
+.country-flag { font-size: 42px; line-height: 1.1; }
+.card.country.host { border: 2px solid var(--red); }
+.card.country .badge { margin-top: 4px; }
+.world-table th.hl, .world-table td.hl { background: #fdecea; }
+.world-table td.hl { font-weight: 700; }
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 16px 18px; box-shadow: 0 1px 3px rgba(18, 38, 58, 0.06);
